@@ -31,18 +31,19 @@ README: This file contains testers to verify the correctness of
 //add/delete as a group
 const
 vector<vector<int>> matrix_size_range = {
-//                                      {  -1,   -1,   -1,    1,    1},
+                                        {  -1,   -1,   -1,    1,    1},
                                         {   5,    5,    5,    5,    5},
                                         {   3,   33,   33,   34,   35},
                                         {  10,   10,  100,   10,   10},
-//                                      { 600,  500,  500,  600,  500},
+                                        { 600,  500,  500,  600,  500},
 //                                      {1024, 1024, 1024, 1024, 1024}
                                        };
 
 //vector of vector, each pair is a {alpha, beta};
 //add/delete this list in pairs, like {2.0, 4.0}
 const
-vector<vector<double>> alpha_beta_range = { {1.4, 0.0},
+vector<vector<double>> alpha_beta_range = { 
+                                            {1.4, 0.0},
                                             {3.1, 0.3},
                                             {0.0, 1.3},
                                             {0.0, 0.0},
@@ -194,3 +195,4 @@ INSTANTIATE_TEST_CASE_P(hipblasGeam_scalar_transpose, geam_gtest,
                                   ValuesIn(transA_transB_range)
                                )
                         );
+

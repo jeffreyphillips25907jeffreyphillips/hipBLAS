@@ -30,7 +30,7 @@ hipblasStatus_t testing_copy_batched(Arguments argus)
 
     // argument sanity check, quick return if input parameters are invalid before allocating invalid
     // memory
-    if(N < 0 || incx < 0 || batch_count < 0)
+    if(N < 0 || incx < 0 || incy < 0 || batch_count < 0)
     {
         return HIPBLAS_STATUS_INVALID_VALUE;
     }

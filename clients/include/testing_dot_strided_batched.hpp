@@ -43,6 +43,10 @@ hipblasStatus_t testing_dot_strided_batched(Arguments argus)
     {
         return HIPBLAS_STATUS_INVALID_VALUE;
     }
+    if(batch_count == 0)
+    {
+        return HIPBLAS_STATUS_SUCCESS;
+    }
 
     // Naming: dX is in GPU (device) memory. hK is in CPU (host) memory, plz follow this practice
     host_vector<T> hx(sizeX);

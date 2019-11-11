@@ -70,7 +70,7 @@ hipblasStatus_t testing_ger_batched(Arguments argus)
     device_vector<T*, 0, T> dy(batch_count);
 
     int last = batch_count - 1;
-    if(!dA || !dx || !dy || (!bA && A_size) || (!bx && x_size) || (!by && y_size))
+    if(!dA || !dx || !dy || (!bA[last] && A_size) || (!bx[last] && x_size) || (!by[last] && y_size))
     {
         hipblasDestroy(handle);
         return HIPBLAS_STATUS_ALLOC_FAILED;

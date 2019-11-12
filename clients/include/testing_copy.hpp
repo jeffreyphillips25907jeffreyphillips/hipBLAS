@@ -101,7 +101,7 @@ hipblasStatus_t testing_copy(Arguments argus)
         if(argus.unit_check)
         {
             unit_check_general<T>(1, N, incx, hx_cpu.data(), hx.data());
-            unit_check_general<T>(1, N, incx, hy_cpu.data(), hy.data());
+            unit_check_general<T>(1, N, incy, hy_cpu.data(), hy.data());
         }
 
     } // end of if unit check

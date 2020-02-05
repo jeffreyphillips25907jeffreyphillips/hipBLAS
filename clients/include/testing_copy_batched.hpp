@@ -104,7 +104,7 @@ hipblasStatus_t testing_copy_batched(Arguments argus)
     for(int b = 0; b < batch_count; b++)
     {
         CHECK_HIP_ERROR(
-            hipMemcpy(hx_array[b], by_array[b], sizeof(T) * sizeX, hipMemcpyDeviceToHost));
+            hipMemcpy(hx_array[b], bx_array[b], sizeof(T) * sizeX, hipMemcpyDeviceToHost));
         CHECK_HIP_ERROR(
             hipMemcpy(hy_array[b], by_array[b], sizeof(T) * sizeY, hipMemcpyDeviceToHost));
     }
@@ -124,7 +124,7 @@ hipblasStatus_t testing_copy_batched(Arguments argus)
         if(argus.unit_check)
         {
             unit_check_general<T>(1, N, batch_count, incx, hx_cpu_array, hx_array);
-            unit_check_general<T>(1, N, batch_count, incx, hy_cpu_array, hy_array);
+            unit_check_general<T>(1, N, batch_count, incy, hy_cpu_array, hy_array);
         }
 
     } // end of if unit check

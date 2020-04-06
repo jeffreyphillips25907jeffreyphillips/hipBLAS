@@ -92,7 +92,7 @@ hipblasStatus_t testing_trsv_strided_batched(Arguments argus)
             for(int j = 0; j < M; j++)
             {
                 hAb[i + j * lda] = AATb[i + j * lda];
-                t += AATb[i + j * lda] > 0 ? AATb[i + j * lda] : -AATb[i + j * lda];
+                t += abs(AATb[i + j * lda]);
             }
             hAb[i + i * lda] = t;
         }
@@ -157,21 +157,23 @@ hipblasStatus_t testing_trsv_strided_batched(Arguments argus)
     {
         for(int b = 0; b < batch_count; b++)
         {
-            T      eps       = std::numeric_limits<T>::epsilon();
-            double tolerance = eps * 40 * M;
+            real_t<T> eps       = std::numeric_limits<real_t<T>>::epsilon();
+            double    tolerance = eps * 40 * M;
 
-            T*     hxb        = hx + b * stridex;
-            T*     hx_or_b_1b = hx_or_b_1 + b * stridex;
-            double error      = 0.0;
+            T*     hxb          = hx + b * stridex;
+            T*     hx_or_b_1b   = hx_or_b_1 + b * stridex;
+            double max_err_scal = 0.0, max_err = 0.0, error = 0.0;
             for(int i = 0; i < M; i++)
             {
-                if(hx[i * abs_incx] != 0)
-                    error += std::abs((hxb[i * abs_incx] - hx_or_b_1b[i * abs_incx])
-                                      / hxb[i * abs_incx]);
-                else
-                    error += std::abs(hx_or_b_1b[i * abs_incx]);
+                T diff = (hxb[i * abs_incx] - hx_or_b_1b[i * abs_incx]);
+                if(diff != T(0))
+                {
+                    max_err += abs(diff);
+                }
+                max_err_scal += abs(hx_or_b_1b[i * abs_incx]);
             }
 
+            error = max_err / max_err_scal;
             unit_check_error(error, tolerance);
         }
     }

@@ -11,6 +11,7 @@
 #include "cblas_interface.h"
 #include "flops.h"
 #include "hipblas.hpp"
+#include "hipblas_fortran.hpp"
 #include "norm.h"
 #include "unit.h"
 #include "utility.h"
@@ -22,6 +23,10 @@ using namespace std;
 template <typename T>
 hipblasStatus_t testing_set_get_matrix(Arguments argus)
 {
+    bool FORTRAN            = argus.fortran;
+    auto hipblasSetMatrixFn = FORTRAN ? hipblasSetMatrixFortran : hipblasSetMatrix;
+    auto hipblasGetMatrixFn = FORTRAN ? hipblasGetMatrixFortran : hipblasGetMatrix;
+
     int rows = argus.rows;
     int cols = argus.cols;
     int lda  = argus.lda;
@@ -61,12 +66,12 @@ hipblasStatus_t testing_set_get_matrix(Arguments argus)
     }
 
     // Naming: dK is in GPU (device) memory. hK is in CPU (host) memory
-    vector<T> ha(cols * lda);
-    vector<T> hb(cols * ldb);
-    vector<T> hb_ref(cols * ldb);
-    vector<T> hc(cols * ldc);
+    host_vector<T> ha(cols * lda);
+    host_vector<T> hb(cols * ldb);
+    host_vector<T> hb_ref(cols * ldb);
+    host_vector<T> hc(cols * ldc);
 
-    T* dc;
+    device_vector<T> dc(cols * ldc);
 
     double gpu_time_used, cpu_time_used;
     double hipblasBandwidth, cpu_bandwidth;
@@ -75,9 +80,6 @@ hipblasStatus_t testing_set_get_matrix(Arguments argus)
     hipblasHandle_t handle;
 
     hipblasCreate(&handle);
-
-    // allocate memory on device
-    CHECK_HIP_ERROR(hipMalloc(&dc, cols * ldc * sizeof(T)));
 
     // Initial Data on CPU
     srand(1);
@@ -98,13 +100,18 @@ hipblasStatus_t testing_set_get_matrix(Arguments argus)
            ROCBLAS
     =================================================================== */
 
-    status_set = hipblasSetMatrix(rows, cols, sizeof(T), (void*)ha.data(), lda, (void*)dc, ldc);
-    status_get = hipblasGetMatrix(rows, cols, sizeof(T), (void*)dc, ldc, (void*)hb.data(), ldb);
-    if(status_set != HIPBLAS_STATUS_SUCCESS || status_get != HIPBLAS_STATUS_SUCCESS)
+    status_set = hipblasSetMatrixFn(rows, cols, sizeof(T), (void*)ha.data(), lda, (void*)dc, ldc);
+    status_get = hipblasGetMatrixFn(rows, cols, sizeof(T), (void*)dc, ldc, (void*)hb.data(), ldb);
+    if(status_set != HIPBLAS_STATUS_SUCCESS)
     {
-        CHECK_HIP_ERROR(hipFree(dc));
         hipblasDestroy(handle);
-        return status;
+        return status_set;
+    }
+
+    if(status_get != HIPBLAS_STATUS_SUCCESS)
+    {
+        hipblasDestroy(handle);
+        return status_get;
     }
 
     if(argus.unit_check)
@@ -130,7 +137,6 @@ hipblasStatus_t testing_set_get_matrix(Arguments argus)
         }
     }
 
-    CHECK_HIP_ERROR(hipFree(dc));
     hipblasDestroy(handle);
     return HIPBLAS_STATUS_SUCCESS;
 }

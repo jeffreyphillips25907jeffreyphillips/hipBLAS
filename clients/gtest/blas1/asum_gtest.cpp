@@ -21,11 +21,11 @@
  * ************************************************************************ */
 #include "blas1_gtest.hpp"
 
+#include "blas1/testing_asum.hpp"
+#include "blas1/testing_asum_batched.hpp"
+#include "blas1/testing_asum_strided_batched.hpp"
 #include "hipblas_data.hpp"
 #include "hipblas_test.hpp"
-#include "testing_asum.hpp"
-#include "testing_asum_batched.hpp"
-#include "testing_asum_strided_batched.hpp"
 #include "type_dispatch.hpp"
 
 namespace
@@ -63,7 +63,12 @@ namespace
         static std::string name_suffix(const Arguments& arg)
         {
             std::string name;
-            testname_asum(arg, name);
+            if constexpr(BLAS1 == blas1::asum)
+                testname_asum(arg, name);
+            else if constexpr(BLAS1 == blas1::asum_batched)
+                testname_asum_batched(arg, name);
+            else if constexpr(BLAS1 == blas1::asum_strided_batched)
+                testname_asum_strided_batched(arg, name);
             return std::move(name);
         }
     };
@@ -96,6 +101,8 @@ namespace
             {                                                                                 \
                 if(!strcmp(arg.function, #NAME))                                              \
                     testing_##NAME<ARG(Ti, To, Tc)>(arg);                                     \
+                /*else if(!strcmp(arg.function, #NAME "_bad_arg"))*/                          \
+                /*testing_##NAME##_bad_arg<ARG(Ti, To, Tc)>(arg);*/                           \
                 else                                                                          \
                     FAIL() << "Internal error: Test called with unknown function: "           \
                            << arg.function;                                                   \
@@ -108,7 +115,7 @@ namespace
     template <>                                                                               \
     inline bool NAME::function_filter(const Arguments& arg)                                   \
     {                                                                                         \
-        return !strcmp(arg.function, #NAME) || !strcmp(arg.function, #NAME "_bad_arg");       \
+        return !strcmp(arg.function, #NAME); /* || !strcmp(arg.function, #NAME "_bad_arg");*/ \
     }                                                                                         \
                                                                                               \
     TEST_P(NAME, blas1)                                                                       \
@@ -124,7 +131,7 @@ namespace
 #define ARG3(Ti, To, Tc) Ti, To, Tc
 
     BLAS1_TESTING(asum, ARG1)
-    // BLAS1_TESTING(asum_batched, ARG1)
-    // BLAS1_TESTING(asum_strided_batched, ARG1)
+    BLAS1_TESTING(asum_batched, ARG1)
+    BLAS1_TESTING(asum_strided_batched, ARG1)
 
 } // namespace
